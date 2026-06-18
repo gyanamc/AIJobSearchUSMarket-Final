@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntiGravity Jobs — AI-Powered Job Hunting for Elite Professionals</title>
+  <meta name="description" content="An autonomous AI agent that lives in your browser. It screens LinkedIn jobs against your resume and delivers the top 5% of roles matched to your exact profile." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            obsidian: '#09090b',
+            charcoal: '#18181b',
+            zinc850: '#1c1c1f',
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { background-color: #09090b; font-family: 'Inter', sans-serif; color: #ffffff; overflow-x: hidden; }
+
+    /* Animated gradient badge border */
+    @keyframes borderSpin {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .gradient-badge {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa, #6366f1);
+      background-size: 300% 300%;
+      animation: borderSpin 4s ease infinite;
+      padding: 1.5px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .gradient-badge-inner {
+      background: #09090b;
+      border-radius: 9999px;
+      padding: 6px 18px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #c4b5fd;
+      text-transform: uppercase;
+    }
+
+    /* Metallic gradient text */
+    .text-metallic {
+      background: linear-gradient(135deg, #e0e7ff 0%, #a78bfa 30%, #818cf8 55%, #c4b5fd 80%, #f0f9ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* CTA glow button */
+    .btn-cta {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 32px rgba(99, 102, 241, 0.18), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: all 0.3s ease;
+    }
+    .btn-cta:hover {
+      box-shadow: 0 0 52px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255,255,255,0.12);
+      transform: translateY(-1px);
+    }
+
+    /* Nav glassmorphism */
+    .nav-glass {
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Install button glass */
+    .btn-install {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.12);
+      transition: all 0.25s ease;
+    }
+    .btn-install:hover {
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.25);
+    }
+
+    /* Mock UI frame */
+    .mock-frame {
+      background: linear-gradient(145deg, #18181b 0%, #111114 100%);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      box-shadow: 0 0 80px rgba(99, 102, 241, 0.15), 0 0 200px rgba(139, 92, 246, 0.08), 0 32px 80px rgba(0,0,0,0.7);
+    }
+
+    /* Bento card */
+    .bento-card {
+      background: linear-gradient(145deg, #18181b 0%, #111114 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .bento-card:hover {
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.1);
+    }
+
+    /* Trust section */
+    .trust-card {
+      background: linear-gradient(135deg, rgba(99,102,241,0.06) 0%, rgba(139,92,246,0.04) 100%);
+      border: 1px solid rgba(139,92,246,0.15);
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    /* Glow dot for logo */
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: radial-gradient(circle, #a78bfa, #6366f1);
+      border-radius: 50%;
+      box-shadow: 0 0 10px #a78bfa, 0 0 20px rgba(99,102,241,0.5);
+      display: inline-block;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    /* Match score ring */
+    .match-ring {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: conic-gradient(#818cf8 0% 94%, rgba(255,255,255,0.06) 94% 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .match-ring::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      background: #111114;
+      border-radius: 50%;
+    }
+    .match-ring span { position: relative; z-index: 1; font-weight: 800; font-size: 1.4rem; color: #e0e7ff; }
+
+    /* Privacy modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #18181b;
+      border: 1px solid rgba(139,92,246,0.25);
+      border-radius: 20px;
+      max-width: 680px; width: 90%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 40px 44px;
+      box-shadow: 0 0 80px rgba(99,102,241,0.15);
+    }
+    .modal-box::-webkit-scrollbar { width: 5px; }
+    .modal-box::-webkit-scrollbar-track { background: transparent; }
+    .modal-box::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 9999px; }
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     STICKY NAVIGATION
+     ============================================================ -->
+<nav class="nav-glass fixed top-0 left-0 right-0 z-50 px-6 py-3.5">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2.5 group">
+      <span class="logo-dot"></span>
+      <span class="text-white font-bold text-[15px] tracking-tight group-hover:opacity-80 transition-opacity">AntiGravity Jobs</span>
+    </a>
+
+    <!-- Center Links -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#features" class="text-zinc-400 hover:text-white text-sm font-medium tracking-wide transition-colors duration-200">Features</a>
+      <a href="#security" class="text-zinc-400 hover:text-white text-sm font-medium tracking-wide transition-colors duration-200">Security</a>
+      <a href="#" onclick="openModal(); return false;" class="text-zinc-400 hover:text-white text-sm font-medium tracking-wide transition-colors duration-200">Privacy</a>
+    </div>
+
+    <!-- CTA -->
+    <a href="https://chromewebstore.google.com/detail/ai-job-assistant/jfjimnkeogmhmgcigcecemijmhjgoppb"
+       target="_blank" rel="noopener noreferrer"
+       class="btn-install text-white text-sm font-semibold px-5 py-2 rounded-full flex items-center gap-2">
+      <i data-lucide="chrome" class="w-3.5 h-3.5 opacity-70"></i>
+      Install Extension
+    </a>
+  </div>
+</nav>
+
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="relative min-h-screen flex flex-col items-center justify-center pt-28 pb-20 px-6 overflow-hidden">
+
+  <!-- Background orbs -->
+  <div class="orb w-[600px] h-[600px] bg-indigo-600/10 top-[-100px] left-[-150px]"></div>
+  <div class="orb w-[500px] h-[500px] bg-violet-600/10 top-[-80px] right-[-120px]"></div>
+  <div class="orb w-[400px] h-[400px] bg-indigo-500/6 bottom-[60px] left-[50%] -translate-x-1/2"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto text-center">
+
+    <!-- Animated badge -->
+    <div class="flex justify-center mb-8">
+      <div class="gradient-badge">
+        <div class="gradient-badge-inner flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3 h-3 text-violet-300"></i>
+          The Next Generation of Job Hunting
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <h1 class="text-5xl sm:text-6xl md:text-7xl font-black leading-[1.05] tracking-[-0.03em] text-white mb-6">
+      Don't search for jobs.<br />
+      <span class="text-metallic">Let your AI Agent<br class="sm:hidden" /> hunt them down.</span>
+    </h1>
+
+    <!-- Subheadline -->
+    <p class="text-zinc-400 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto mb-10 font-light">
+      An autonomous agent that lives in your browser. It bypasses the noise, completely screens hidden requirements on LinkedIn, and delivers the top 5% of roles matched to your exact DNA.
+      <span class="text-zinc-300 font-medium"> Zero effort required.</span>
+    </p>
+
+    <!-- CTA Block -->
+    <div class="flex flex-col items-center gap-3">
+      <a href="https://chromewebstore.google.com/detail/ai-job-assistant/jfjimnkeogmhmgcigcecemijmhjgoppb"
+         target="_blank" rel="noopener noreferrer"
+         class="btn-cta text-white font-bold text-base px-9 py-4 rounded-2xl flex items-center gap-3 group">
+        <i data-lucide="chrome" class="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity"></i>
+        Add to Chrome — It's Free
+        <i data-lucide="arrow-right" class="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
+      </a>
+      <span class="text-zinc-500 text-sm">Takes 10 seconds. No credit card required.</span>
+    </div>
+  </div>
+
+  <!-- Mock UI Application Frame -->
+  <div class="relative z-10 mt-20 w-full max-w-4xl mx-auto">
+    <div class="mock-frame rounded-2xl overflow-hidden">
+      <!-- Window chrome bar -->
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-white/[0.04] bg-white/[0.02]">
+        <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
+        <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
+        <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
+        <div class="flex-1 mx-4 bg-white/[0.04] rounded-md h-6 flex items-center px-3">
+          <span class="text-zinc-600 text-xs font-mono">antigravityjobs.com</span>
+        </div>
+      </div>
+
+      <!-- App UI Preview -->
+      <div class="p-8 min-h-[340px] relative overflow-hidden flex flex-col gap-5">
+        <div class="absolute inset-0 bg-gradient-radial from-violet-900/10 via-transparent to-transparent pointer-events-none"></div>
+
+        <!-- Agent status bar -->
+        <div class="flex items-center gap-3 bg-white/[0.03] border border-white/[0.06] rounded-xl px-5 py-3.5 w-full">
+          <div class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></div>
+          <span class="text-zinc-300 text-sm font-medium">Agent Active — Scanning LinkedIn feed</span>
+          <div class="ml-auto flex items-center gap-1.5 text-xs text-zinc-500">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>Live</span>
+          </div>
+        </div>
+
+        <!-- Job cards preview -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-4 hover:border-indigo-500/30 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <div class="text-white font-semibold text-sm">Senior Product Manager</div>
+                <div class="text-zinc-500 text-xs mt-0.5">Stripe · San Francisco, CA</div>
+              </div>
+              <div class="bg-emerald-500/15 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/20">97%</div>
+            </div>
+            <div class="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full" style="width:97%"></div>
+            </div>
+          </div>
+          <div class="bg-white/[0.04] border border-white/[0.06] rounded-xl p-4 hover:border-indigo-500/30 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <div class="text-white font-semibold text-sm">Staff Software Engineer</div>
+                <div class="text-zinc-500 text-xs mt-0.5">Linear · Remote</div>
+              </div>
+              <div class="bg-emerald-500/15 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/20">94%</div>
+            </div>
+            <div class="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full" style="width:94%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="flex items-center gap-6 mt-2">
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">247</div>
+            <div class="text-zinc-500 text-xs mt-0.5">Jobs Screened</div>
+          </div>
+          <div class="w-px h-10 bg-white/[0.06]"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">12</div>
+            <div class="text-zinc-500 text-xs mt-0.5">Top Matches Found</div>
+          </div>
+          <div class="w-px h-10 bg-white/[0.06]"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white">3.8s</div>
+            <div class="text-zinc-500 text-xs mt-0.5">Avg. Evaluation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FEATURE BENTO GRID
+     ============================================================ -->
+<section id="features" class="relative py-32 px-6 overflow-hidden">
+  <div class="orb w-[500px] h-[500px] bg-violet-600/8 top-[20%] right-[-100px]"></div>
+
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Section header -->
+    <div class="text-center mb-16">
+      <div class="text-violet-400 text-sm font-semibold tracking-[0.12em] uppercase mb-4">Capabilities</div>
+      <h2 class="text-4xl sm:text-5xl font-black tracking-[-0.025em] text-white leading-tight">
+        Built to operate at a<br />level recruiters can't match.
+      </h2>
+    </div>
+
+    <!-- Bento grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- Card 1: Large left -->
+      <div class="bento-card md:col-span-2 rounded-2xl p-8 relative overflow-hidden min-h-[360px] flex flex-col justify-between">
+        <div class="absolute top-0 right-0 w-[280px] h-[280px] bg-gradient-radial from-indigo-600/10 via-transparent to-transparent pointer-events-none"></div>
+
+        <div>
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 mb-6">
+            <i data-lucide="bot" class="w-5 h-5 text-indigo-400"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-white tracking-tight mb-3">Autonomous Screening</h3>
+          <p class="text-zinc-400 text-base leading-relaxed max-w-md">
+            While you sleep, the agent exhaustively dissects job descriptions word by word — surfacing hidden equity cliffs, team culture signals, and unstated seniority bars that 99% of applicants miss entirely. It compares every dimension against your resume and only surfaces roles where you genuinely fit.
+          </p>
+        </div>
+
+        <div class="mt-8 flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-1.5 h-1.5 rounded-full bg-indigo-400"></div>
+            <span class="text-zinc-300 text-sm">Reads compensation structure & growth signals</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-1.5 h-1.5 rounded-full bg-violet-400"></div>
+            <span class="text-zinc-300 text-sm">Flags unrealistic requirements automatically</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-1.5 h-1.5 rounded-full bg-purple-400"></div>
+            <span class="text-zinc-300 text-sm">Works while your browser is idle — zero manual effort</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Top right — Match Score -->
+      <div class="bento-card rounded-2xl p-8 relative overflow-hidden min-h-[170px] flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-violet-500/10 border border-violet-500/20 mb-5">
+            <i data-lucide="target" class="w-5 h-5 text-violet-400"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white tracking-tight mb-2">Deep Resume Alignment</h3>
+          <p class="text-zinc-400 text-sm leading-relaxed">Semantic vector matching maps your experience to every job with surgical precision.</p>
+        </div>
+
+        <div class="mt-6 flex items-center gap-5">
+          <div class="match-ring">
+            <span>94%</span>
+          </div>
+          <div>
+            <div class="text-zinc-300 text-sm font-semibold">Compatibility Index</div>
+            <div class="text-zinc-500 text-xs mt-1">vs. role requirements</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Bottom right — Outreach -->
+      <div class="bento-card rounded-2xl p-8 relative overflow-hidden flex flex-col justify-between">
+        <div class="absolute bottom-0 left-0 w-[200px] h-[200px] bg-gradient-radial from-purple-600/8 via-transparent to-transparent pointer-events-none"></div>
+
+        <div>
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 mb-5">
+            <i data-lucide="mail-check" class="w-5 h-5 text-purple-400"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white tracking-tight mb-2">Hyper-Tailored Outreach</h3>
+          <p class="text-zinc-400 text-sm leading-relaxed">
+            Instant generation of recruiter-grade cover letters and connection messages that don't sound like templates. Each one is crafted around your specific story and the role's real priorities.
+          </p>
+        </div>
+
+        <div class="mt-6 bg-white/[0.03] border border-white/[0.05] rounded-xl p-4">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-400 mt-0.5 flex-shrink-0"></i>
+            <p class="text-zinc-400 text-xs leading-relaxed italic">"Hi Sarah — I noticed your team recently shipped the redesigned checkout flow. My work scaling Razorpay's payment stack at 40M TPS directly maps to what you're solving at Stripe..."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     TRUST & SECURITY BANNER
+     ============================================================ -->
+<section id="security" class="relative py-28 px-6 overflow-hidden">
+  <div class="orb w-[600px] h-[600px] bg-indigo-600/7 top-[-80px] left-[50%] -translate-x-1/2"></div>
+
+  <div class="max-w-5xl mx-auto">
+    <div class="trust-card rounded-3xl px-10 py-14 text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-indigo-600/5 via-transparent to-transparent pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 mb-7 mx-auto">
+          <i data-lucide="shield-check" class="w-7 h-7 text-indigo-400"></i>
+        </div>
+
+        <h2 class="text-4xl sm:text-5xl font-black tracking-[-0.025em] text-white mb-5">
+          Your data is entirely sovereign.
+        </h2>
+
+        <p class="text-zinc-400 text-lg leading-relaxed max-w-2xl mx-auto mb-10">
+          Built for elite privacy standards. AntiGravity Jobs never sells, stores, or monetizes your resume data. Every LLM pipeline is strictly encrypted at rest and in transit. Your career intelligence belongs only to you.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-6">
+          <div class="flex items-center gap-2.5 bg-white/[0.04] border border-white/[0.06] rounded-full px-5 py-2.5">
+            <i data-lucide="lock" class="w-4 h-4 text-indigo-400"></i>
+            <span class="text-zinc-300 text-sm font-medium">End-to-End Encrypted</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-white/[0.04] border border-white/[0.06] rounded-full px-5 py-2.5">
+            <i data-lucide="database-zap" class="w-4 h-4 text-violet-400"></i>
+            <span class="text-zinc-300 text-sm font-medium">Zero Data Sold</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-white/[0.04] border border-white/[0.06] rounded-full px-5 py-2.5">
+            <i data-lucide="eye-off" class="w-4 h-4 text-purple-400"></i>
+            <span class="text-zinc-300 text-sm font-medium">Never Monetized</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="border-t border-white/[0.04] py-10 px-6">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <span class="logo-dot"></span>
+      <span class="text-zinc-500 text-sm">© 2026 AntiGravity Jobs. Architected for the modern professional.</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <a href="https://chromewebstore.google.com/detail/ai-job-assistant/jfjimnkeogmhmgcigcecemijmhjgoppb"
+         target="_blank" rel="noopener noreferrer"
+         class="text-zinc-500 hover:text-white text-sm transition-colors">Chrome Extension</a>
+      <button onclick="openModal()" class="text-zinc-500 hover:text-white text-sm transition-colors">Privacy Policy</button>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ============================================================
+     PRIVACY POLICY MODAL
+     ============================================================ -->
+<div id="privacy-modal" class="modal-overlay" onclick="handleModalClick(event)" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-8">
+      <h2 id="modal-title" class="text-2xl font-bold text-white tracking-tight">Privacy Policy</h2>
+      <button onclick="closeModal()" class="text-zinc-500 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/[0.06]" aria-label="Close modal">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="space-y-6 text-zinc-400 text-sm leading-relaxed">
+      <p class="text-zinc-300">Last updated: June 18, 2026</p>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">1. Overview</h3>
+        <p>AntiGravity Jobs ("we", "us", "our") is committed to protecting your privacy. This Privacy Policy explains how we handle information when you use our Chrome browser extension ("the Extension") and associated services at antigravityjobs.com.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">2. Information We Collect</h3>
+        <p>The Extension reads job listing content from LinkedIn and Naukri pages you actively browse, solely to evaluate job-to-resume compatibility. Your resume data is processed locally or transmitted over an encrypted connection to our backend solely for the purpose of generating a match score and outreach copy. We do not collect browsing history, keystrokes, or any personal data beyond what you explicitly upload.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">3. How We Use Your Information</h3>
+        <ul class="list-disc list-inside space-y-1.5 pl-2">
+          <li>To evaluate job listings against your resume and generate a compatibility score.</li>
+          <li>To generate personalized cover letters and recruiter outreach messages.</li>
+          <li>To save jobs you choose to bookmark within the Extension's local storage.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">4. Data Storage & Retention</h3>
+        <p>Resume and profile data you provide is stored in your browser's local storage and, if you choose to sync, in our encrypted backend database. We do not retain your resume data beyond the active session unless you explicitly create an account. You may delete your data at any time via the Extension's settings panel.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">5. Third-Party Services</h3>
+        <p>We use Groq and Ollama for LLM inference. When using the free tier, job descriptions and resume summaries are transmitted to these services over encrypted connections to generate responses. We do not share your full PII with these providers. When using BYOK (Bring Your Own Key) mode, your API key is stored locally and calls are made directly from your browser.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">6. Data Sharing</h3>
+        <p>We do not sell, rent, or share your personal data with any third parties for marketing or advertising purposes. We may disclose data only if required by law or to protect the rights of our users and services.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">7. Security</h3>
+        <p>All data transmitted between the Extension and our backend is encrypted in transit using TLS 1.3. Stored data is encrypted at rest using AES-256. We follow industry best practices for access control and vulnerability management.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">8. Your Rights</h3>
+        <p>You have the right to access, correct, or delete any personal data we hold about you. To exercise these rights, contact us at the email address below. We will respond within 30 days.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">9. Changes to This Policy</h3>
+        <p>We may update this Privacy Policy periodically. We will notify users of material changes by updating the date at the top of this document. Continued use of the Extension after changes constitutes acceptance of the revised policy.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold text-base mb-2">10. Contact</h3>
+        <p>For privacy-related inquiries, please contact us at: <a href="mailto:privacy@antigravityjobs.com" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2">privacy@antigravityjobs.com</a></p>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-white/[0.06]">
+      <button onclick="closeModal()" class="btn-install text-white text-sm font-semibold px-6 py-2.5 rounded-full w-full sm:w-auto">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+  // Init Lucide icons
+  lucide.createIcons();
+
+  // Modal logic
+  function openModal() {
+    const modal = document.getElementById('privacy-modal');
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('privacy-modal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function handleModalClick(e) {
+    if (e.target === document.getElementById('privacy-modal')) closeModal();
+  }
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Smooth reveal on scroll
+  const observerOpts = { threshold: 0.12, rootMargin: '0px 0px -40px 0px' };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOpts);
+
+  document.querySelectorAll('.bento-card, .trust-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
